@@ -11,13 +11,24 @@
     <packaging>war</packaging>
 
     <properties>
-        <maven.compiler.source>22</maven.compiler.source>
-        <maven.compiler.target>22</maven.compiler.target>
+        <maven.compiler.source>27</maven.compiler.source>
+        <maven.compiler.target>27</maven.compiler.target>
+        <maven.compiler.proc>full</maven.compiler.proc>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties><dependencies>
 
+    <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-core</artifactId>
+        <version>10.1.62</version>
+    </dependency>
 
-    <!-- Jakarta Servlet API для работы с сервлетами -->
+    <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-jasper</artifactId>
+        <version>10.1.62</version>
+    </dependency>
+
     <dependency>
         <groupId>jakarta.servlet</groupId>
         <artifactId>jakarta.servlet-api</artifactId>
@@ -25,47 +36,35 @@
         <scope>provided</scope>
     </dependency>
 
-    <!-- HikariCP для подключения к базе данных -->
     <dependency>
         <groupId>com.zaxxer</groupId>
         <artifactId>HikariCP</artifactId>
         <version>6.2.1</version>
     </dependency>
 
-    <!-- SQLite JDBC драйвер для работы с SQLite -->
     <dependency>
         <groupId>org.xerial</groupId>
         <artifactId>sqlite-jdbc</artifactId>
         <version>3.45.1.0</version>
     </dependency>
 
-    <!-- Jackson для сериализации и десериализации JSON -->
     <dependency>
         <groupId>com.fasterxml.jackson.core</groupId>
         <artifactId>jackson-databind</artifactId>
-        <version>2.13.4.2</version>
+        <version>2.18.12</version>
     </dependency>
 
-    <!-- Gson для альтернативной работы с JSON -->
     <dependency>
         <groupId>com.google.code.gson</groupId>
         <artifactId>gson</artifactId>
         <version>2.10.1</version>
     </dependency>
 
-    <!-- Lombok для упрощения кода (геттеры, сеттеры и т.д.) -->
     <dependency>
         <groupId>org.projectlombok</groupId>
         <artifactId>lombok</artifactId>
-        <version>1.18.30</version>
+        <version>1.18.48</version>
         <scope>provided</scope>
     </dependency>
-
-    <!-- SLF4J для логирования (по желанию) -->
-  <!--  <dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-api</artifactId>
-        <version>1.7.32</version>
-    </dependency>-->
 </dependencies>
 </project>

@@ -14,16 +14,14 @@ import java.sql.SQLException;
 import java.util.List;
 
 @WebServlet("/currencies")
-public class CurrenciesServlet extends HttpServlet  {
+public class CurrenciesServlet extends HttpServlet {
 
     private final CurrencyDao currencyDao = new CurrencyDao();
     private final Gson gson = new Gson();
 
-
-    private final String MESSAGE_BAD_REQUEST = gson.toJson("отсутствует нужное поле формы"); // 400
-    private final String MESSAGE_CONFLICT = gson.toJson("валюта с таким кодом уже существует"); // 409
-    private final String MESSAGE_SERVER_ERROR = gson.toJson("ошибка сервера"); //500
-
+    private final String MESSAGE_BAD_REQUEST = gson.toJson("Bad credentials");
+    private final String MESSAGE_CONFLICT = gson.toJson("Currency with this code already exists");
+    private final String MESSAGE_SERVER_ERROR = gson.toJson("Server side error");
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -35,10 +33,12 @@ public class CurrenciesServlet extends HttpServlet  {
             resp.getWriter().write(jsonResponse);
 
         } catch (SQLException e) {
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);//500
+            getServletContext().log("Failed to retrieve currencies", e);
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             resp.getWriter().write(MESSAGE_SERVER_ERROR);
         }
     }
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
@@ -48,7 +48,7 @@ public class CurrenciesServlet extends HttpServlet  {
         String currencySign = req.getParameter("sign");
 
         if (currencyCode == null || currencyName == null || currencySign == null) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST); // 400
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             resp.getWriter().write(MESSAGE_BAD_REQUEST);
             return;
         }
@@ -60,7 +60,7 @@ public class CurrenciesServlet extends HttpServlet  {
         }
 
 
-        if (currencyCode.length() != 3){
+        if (currencyCode.length() != 3) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST); //400
             resp.getWriter().write("код вальты не может быть больше или меньше 3 букв");
             return;
@@ -69,26 +69,19 @@ public class CurrenciesServlet extends HttpServlet  {
 
         try {
             if (currencyDao.currencyExists(currencyCode)) {
-                resp.setStatus(HttpServletResponse.SC_CONFLICT); // 409
+                resp.setStatus(HttpServletResponse.SC_CONFLICT);
                 resp.getWriter().write(MESSAGE_CONFLICT);
                 return;
             }
 
             Currency newCurrency = currencyDao.addNewCurrency(currencyCode, currencyName, currencySign);
             if (newCurrency != null) {
-                resp.setStatus(HttpServletResponse.SC_CREATED); // 201
+                resp.setStatus(HttpServletResponse.SC_CREATED);
                 resp.getWriter().write(gson.toJson(newCurrency));
             }
         } catch (SQLException e) {
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR); // 500
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             resp.getWriter().write(MESSAGE_SERVER_ERROR);
         }
     }
 }
-
-
-
-
-
-
-

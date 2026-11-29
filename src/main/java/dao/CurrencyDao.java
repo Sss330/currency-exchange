@@ -13,7 +13,7 @@ public class CurrencyDao {
         List<Currency> currencies = new ArrayList<>();
         String query = "SELECT * FROM Currencies";
 
-        try (Connection connection = DataConfig.getDataSource().getConnection();
+        try (Connection connection = DataConfig.getConnection();
              Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery(query)) {
             while (rs.next()) {
@@ -27,7 +27,7 @@ public class CurrencyDao {
 
         String query = "SELECT * FROM Currencies WHERE Code = ?";
 
-        try (Connection connection = DataConfig.getDataSource().getConnection();
+        try (Connection connection = DataConfig.getConnection();
 
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
@@ -42,10 +42,10 @@ public class CurrencyDao {
     }
 
     public Currency addNewCurrency(String code, String fullName, String sign) throws SQLException {
-        String query = "INSERT INTO Currencies (Code, fullName, Sign) VALUES (?, ?, ?)";
+        String query = "INSERT INTO Currencies (Code, full_name, sing) VALUES (?, ?, ?)";
         Currency currency = null;
 
-        try (Connection connection = DataConfig.getDataSource().getConnection();
+        try (Connection connection = DataConfig.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, code);
             preparedStatement.setString(2, fullName);
@@ -67,9 +67,9 @@ public class CurrencyDao {
     }
 
     public boolean currencyExists(String code) throws SQLException {
-        String query = "SELECT 1 FROM Currencies WHERE Code = ?";
+        var query = "SELECT 1 FROM Currencies WHERE Code = ?";
 
-        try (Connection connection = DataConfig.getDataSource().getConnection();
+        try (Connection connection = DataConfig.getConnection();
 
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
@@ -86,8 +86,8 @@ public class CurrencyDao {
         return Currency.builder()
                 .id(rs.getLong("ID"))
                 .code(rs.getString("Code"))
-                .fullName(rs.getString("FullName"))
-                .sign(rs.getString("Sign"))
+                .fullName(rs.getString("full_name"))
+                .sign(rs.getString("sing"))
                 .build();
     }
 }

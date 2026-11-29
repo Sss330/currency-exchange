@@ -21,7 +21,6 @@ public class SpecificExchangeRateServlet extends HttpServlet {
     private final String MESSAGE_SERVER_ERROR = gson.toJson("ошибка сервера");//500
     private final String MESSAGE_NOT_FOUND = gson.toJson("Валюта не найдена");//404
 
-
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setContentType("application/json");
@@ -35,7 +34,6 @@ public class SpecificExchangeRateServlet extends HttpServlet {
 
         String base = pathInfo.substring(1, 4).toUpperCase();
         String target = pathInfo.substring(4, 7).toUpperCase();
-
 
         if (!base.matches("^[A-Z]{3}$") || !target.matches("^[A-Z]{3}$")) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);

@@ -31,7 +31,7 @@ public class ExchangeCurrencyDao {
             return Optional.empty();
         }
 
-        String sql = "SELECT rate FROM ExchangeRates WHERE BaseCurrencyId = ? AND TargetCurrencyId = ?";
+        String sql = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
         try (Connection connection = DataConfig.getDataSource().getConnection()) {
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setInt(1, fromIdOpt.get());
@@ -53,7 +53,7 @@ public class ExchangeCurrencyDao {
             return Optional.empty();
         }
 
-        String sql = "SELECT rate FROM ExchangeRates WHERE BaseCurrencyId = ? AND TargetCurrencyId = ?";
+        String sql = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
         try (Connection connection = DataConfig.getDataSource().getConnection()) {
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setInt(1, toIdOpt.get());

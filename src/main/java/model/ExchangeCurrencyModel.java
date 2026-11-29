@@ -14,3 +14,5 @@ public class ExchangeCurrencyModel {
     private BigDecimal amount;
     private BigDecimal convertedAmount;
 }
+
+

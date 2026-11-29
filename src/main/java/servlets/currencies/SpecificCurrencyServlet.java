@@ -14,13 +14,14 @@ import java.util.List;
 
 @WebServlet("/currency")
 public class SpecificCurrencyServlet extends HttpServlet {
-    private final Gson gson = new Gson();
-    CurrencyDao currencyDao = new CurrencyDao();
 
-    private final String MESSAGE_BAD_REQUEST = gson.toJson("код валюты отсутствует в адресе");// 400
-    private final String MESSAGE_CONFLICT = gson.toJson("валюта с таким кодом уже существует");// 409
-    private final String MESSAGE_SERVER_ERROR = gson.toJson("ошибка сервера");//500
-    private final String MESSAGE_NOT_FOUND = gson.toJson("Валюта не найдена");//404
+    private final Gson gson = new Gson();
+    private final CurrencyDao currencyDao = new CurrencyDao();
+
+    private final String MESSAGE_BAD_REQUEST = gson.toJson("Code parameter is required and must be exactly 3 letters long");
+    private final String MESSAGE_CONFLICT = gson.toJson("Currency with this code already exists");
+    private final String MESSAGE_SERVER_ERROR = gson.toJson("Server error");
+    private final String MESSAGE_NOT_FOUND = gson.toJson("Currency not found");
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -35,8 +36,8 @@ public class SpecificCurrencyServlet extends HttpServlet {
         }
 
         if (code.length() != 3) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST); //400
-            resp.getWriter().write("код вальты не может быть больше или меньше 3 букв");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write(MESSAGE_BAD_REQUEST);
             return;
         }
         if (!code.matches("^[A-Za-z]+$")) {
@@ -49,22 +50,22 @@ public class SpecificCurrencyServlet extends HttpServlet {
             Currency specificCurrency = currencyDao.getCurrencyByCode(code);
 
             if (specificCurrency == null) {
-                resp.setStatus(HttpServletResponse.SC_NOT_FOUND); // 404
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 resp.getWriter().write(MESSAGE_NOT_FOUND);
                 return;
             }
             if (currencyDao.currencyExists(code)) {
-                resp.setStatus(HttpServletResponse.SC_CONFLICT); // 409
+                resp.setStatus(HttpServletResponse.SC_CONFLICT);
                 resp.getWriter().write(MESSAGE_CONFLICT);
                 return;
             }
 
             String jsonResponse = gson.toJson(specificCurrency);
-            resp.setStatus(HttpServletResponse.SC_OK); // 200
+            resp.setStatus(HttpServletResponse.SC_OK);
             resp.getWriter().write(jsonResponse);
 
         } catch (SQLException e) {
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR); // 500
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             resp.getWriter().write(MESSAGE_SERVER_ERROR);
         }
 
