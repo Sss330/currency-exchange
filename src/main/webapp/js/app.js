@@ -1,5 +1,17 @@
+const host = new URL('..', document.currentScript.src).pathname.replace(/\/$/, '');
+
 $(document).ready(function() {
-    const host = "http://localhost:8080/currency_exchange_war_exploded"
+    function showError(xhr) {
+        let message = xhr.responseText || 'Request failed';
+        try {
+            const parsed = JSON.parse(message);
+            message = typeof parsed === 'string' ? parsed : (parsed.message || message);
+        } catch (_) { /* Use the response as text. */ }
+        const toast = document.getElementById('api-error-toast');
+        $(toast).find('.toast-body').text(message);
+        bootstrap.Toast.getOrCreateInstance(toast).show();
+    }
+
 
     // Fetch the list of currencies and populate the select element
     function requestCurrencies() {
@@ -50,13 +62,7 @@ $(document).ready(function() {
                     convertTargetCurrency.append(`<option value="${currency.code}">${currency.code}</option>`);
                 });
             },
-            error: function (jqXHR, textStatus, errorThrown) {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
     }
 
@@ -72,13 +78,7 @@ $(document).ready(function() {
             success: function(data) {
                 requestCurrencies();
             },
-            error: function(jqXHR, textStatus, errorThrown) {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
 
         return false;
@@ -105,13 +105,7 @@ $(document).ready(function() {
                     tbody.append(row);
                 });
             },
-            error: function() {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
     }
 
@@ -144,17 +138,11 @@ $(document).ready(function() {
                 const row = $(`tr:contains(${pair})`);
                 row.find('td:eq(1)').text(exchangeRate);
             },
-            error: function(jqXHR, textStatus, errorThrown) {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
 
         // close the modal
-        $('#edit-exchange-rate-modal').modal('hide');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('edit-exchange-rate-modal')).hide();
     });
 
     $("#add-exchange-rate").submit(function(e) {
@@ -167,13 +155,7 @@ $(document).ready(function() {
             success: function(data) {
                 requestExchangeRates();
             },
-            error: function(jqXHR, textStatus, errorThrown) {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
 
         return false;
@@ -193,13 +175,7 @@ $(document).ready(function() {
             success: function(data) {
                 $("#convert-converted-amount").val(data.convertedAmount);
             },
-            error: function(jqXHR, textStatus, errorThrown) {
-                const error = JSON.parse(jqXHR.responseText);
-                const toast = $('#api-error-toast');
-
-                $(toast).find('.toast-body').text(error.message);
-                toast.toast("show");
-            }
+            error: showError
         });
 
         return false;

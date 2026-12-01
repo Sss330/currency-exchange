@@ -2,7 +2,21 @@
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
-         version="6.0">
+         version="6.0" metadata-complete="true">
+    <servlet><servlet-name>hello</servlet-name><servlet-class>HelloServlet</servlet-class></servlet>
+    <servlet><servlet-name>currencies</servlet-name><servlet-class>servlets.currencies.CurrenciesServlet</servlet-class></servlet>
+    <servlet><servlet-name>currency</servlet-name><servlet-class>servlets.currencies.SpecificCurrencyServlet</servlet-class></servlet>
+    <servlet><servlet-name>exchangeRates</servlet-name><servlet-class>servlets.exchangeRates.ExchangeRatesServlet</servlet-class></servlet>
+    <servlet><servlet-name>exchangeRate</servlet-name><servlet-class>servlets.exchangeRates.SpecificExchangeRateServlet</servlet-class></servlet>
+    <servlet><servlet-name>exchange</servlet-name><servlet-class>service.ExchangeCurrencyService</servlet-class></servlet>
+
+    <servlet-mapping><servlet-name>hello</servlet-name><url-pattern>/hello</url-pattern></servlet-mapping>
+    <servlet-mapping><servlet-name>currencies</servlet-name><url-pattern>/currencies</url-pattern></servlet-mapping>
+    <servlet-mapping><servlet-name>currency</servlet-name><url-pattern>/currency/*</url-pattern></servlet-mapping>
+    <servlet-mapping><servlet-name>exchangeRates</servlet-name><url-pattern>/exchangeRates</url-pattern></servlet-mapping>
+    <servlet-mapping><servlet-name>exchangeRate</servlet-name><url-pattern>/exchangeRate/*</url-pattern></servlet-mapping>
+    <servlet-mapping><servlet-name>exchange</servlet-name><url-pattern>/exchange</url-pattern></servlet-mapping>
+
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>

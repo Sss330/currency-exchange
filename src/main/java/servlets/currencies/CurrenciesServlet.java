@@ -2,33 +2,38 @@ package servlets.currencies;
 
 import com.google.gson.Gson;
 import dao.CurrencyDao;
+import dto.response.CurrencyResponseDto;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Currency;
+import service.currency.CurrencyService;
 
 import java.io.IOException;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/currencies")
 public class CurrenciesServlet extends HttpServlet {
 
-    private final CurrencyDao currencyDao = new CurrencyDao();
+    private final CurrencyService currencyService = new CurrencyService();
     private final Gson gson = new Gson();
 
-    private final String MESSAGE_BAD_REQUEST = gson.toJson("Bad credentials");
-    private final String MESSAGE_CONFLICT = gson.toJson("Currency with this code already exists");
-    private final String MESSAGE_SERVER_ERROR = gson.toJson("Server side error");
+    private final String MESSAGE_BAD_REQUEST = gson.toJson(Map.of("message", "Bad credentials"));
+    private final String MESSAGE_CONFLICT = gson.toJson(Map.of("message", "Currency with this code already exists"));
+    private final String MESSAGE_SERVER_ERROR = gson.toJson(Map.of("message", "Server side error"));
+    public final String ONLY_ENG_WARN = gson.toJson(Map.of("message", "Code and name must contain only English letters"));
+    public final String CODE_LENGTH_WARN = gson.toJson(Map.of("message", "Code must be exactly 3 letters long"));
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setContentType("application/json");
 
         try {
-            List<Currency> currencies = currencyDao.getAllCurrencies();
+            List<CurrencyResponseDto> currencies = currencyService.getAllCurrencies();
             String jsonResponse = gson.toJson(currencies);
             resp.getWriter().write(jsonResponse);
 
@@ -42,7 +47,6 @@ public class CurrenciesServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
-
         String currencyCode = req.getParameter("code");
         String currencyName = req.getParameter("name");
         String currencySign = req.getParameter("sign");
@@ -55,20 +59,18 @@ public class CurrenciesServlet extends HttpServlet {
 
         if (!currencyCode.matches("^[A-Za-z]+$") || !currencyName.matches("^[A-Za-z ]+$")) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write(gson.toJson("Код и имя валюты должны быть на латинице"));
+            resp.getWriter().write(ONLY_ENG_WARN);
             return;
         }
-
 
         if (currencyCode.length() != 3) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST); //400
-            resp.getWriter().write("код вальты не может быть больше или меньше 3 букв");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write(CODE_LENGTH_WARN);
             return;
         }
 
-
         try {
-            if (currencyDao.currencyExists(currencyCode)) {
+            if (currencyDao.isCurrencyExists(currencyCode)) {
                 resp.setStatus(HttpServletResponse.SC_CONFLICT);
                 resp.getWriter().write(MESSAGE_CONFLICT);
                 return;

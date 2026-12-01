@@ -10,14 +10,17 @@ import java.util.Optional;
 
 public class ExchangeCurrencyDao {
 
+    public static final String GET_REVERSE_EXCHANGE_RATE = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
+    public static final String GET_EXCHANGE_RATE = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
+    private final String GET_ID_BY_CODE = "SELECT id FROM Currencies WHERE code = ?";
+
     public Optional<Integer> getCurrencyIdByCode(String code) throws Exception {
-        String sql = "SELECT ID FROM Currencies WHERE Code = ?";
-        try (Connection connection = DataConfig.getDataSource().getConnection()) {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+        try (Connection connection = DataConfig.getConnection()) {
+            PreparedStatement stmt = connection.prepareStatement(GET_ID_BY_CODE);
             stmt.setString(1, code);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-                return Optional.of(rs.getInt("ID"));
+                return Optional.of(rs.getInt("id"));
             }
         }
         return Optional.empty();
@@ -30,10 +33,8 @@ public class ExchangeCurrencyDao {
         if (fromIdOpt.isEmpty() || toIdOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        String sql = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
-        try (Connection connection = DataConfig.getDataSource().getConnection()) {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+        try (Connection connection = DataConfig.getConnection()) {
+            PreparedStatement stmt = connection.prepareStatement(GET_EXCHANGE_RATE);
             stmt.setInt(1, fromIdOpt.get());
             stmt.setInt(2, toIdOpt.get());
 
@@ -53,9 +54,8 @@ public class ExchangeCurrencyDao {
             return Optional.empty();
         }
 
-        String sql = "SELECT rate FROM exchange_rates WHERE base_currency_id = ? AND target_currency_id = ?";
         try (Connection connection = DataConfig.getDataSource().getConnection()) {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+            PreparedStatement stmt = connection.prepareStatement(GET_REVERSE_EXCHANGE_RATE);
             stmt.setInt(1, toIdOpt.get());
             stmt.setInt(2, fromIdOpt.get());
 

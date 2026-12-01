@@ -25,6 +25,7 @@ public class DataConfig {
     public static DataSource getDataSource() {
         return DATA_SOURCE;
     }
+
     public static Connection getConnection() throws SQLException {
         return DATA_SOURCE.getConnection();
     }

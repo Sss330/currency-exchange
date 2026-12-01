@@ -1,16 +1,18 @@
 package service;
 
 import com.google.gson.Gson;
+import dao.CurrencyDao;
 import dao.ExchangeCurrencyDao;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Currency;
-import model.ExchangeCurrencyModel;
+import model.ExchangeCurrency;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.Optional;
 
 @WebServlet("/exchange")
@@ -32,7 +34,7 @@ public class ExchangeCurrencyService extends HttpServlet {
             return;
         }
 
-        if (!from.matches("^[A-Za-z]{3}$") || !to.matches("^[A-Za-z]{3}$")) {
+        if (!from.matches("^[A-Za-z]{3}$") || !to.matches("^[A-Za-z]{3}$") || from.equalsIgnoreCase(to)) {
             sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "коды валют должны состоять из трёх латинских букв.");
             return;
         }
@@ -62,9 +64,12 @@ public class ExchangeCurrencyService extends HttpServlet {
             BigDecimal convertedAmount = amount.multiply(rate).setScale(2, BigDecimal.ROUND_HALF_UP);
 
 
-            ExchangeCurrencyModel exchangeCurrencyModel = ExchangeCurrencyModel.builder()
-                    .baseCurrency(Currency.builder().code(from).build())
-                    .targetCurrency(Currency.builder().code(to).build())
+            CurrencyDao currencyDao = new dao.CurrencyDao();
+            Currency baseCurrency = currencyDao.getCurrencyByCode(from.toUpperCase(java.util.Locale.ROOT));
+            Currency targetCurrency = currencyDao.getCurrencyByCode(to.toUpperCase(java.util.Locale.ROOT));
+            ExchangeCurrency exchangeCurrencyModel = ExchangeCurrency.builder()
+                    .baseCurrency(baseCurrency)
+                    .targetCurrency(targetCurrency)
                     .rate(rate)
                     .amount(amount)
                     .convertedAmount(convertedAmount)
@@ -87,6 +92,6 @@ public class ExchangeCurrencyService extends HttpServlet {
 
     private void sendErrorResponse(HttpServletResponse resp, int statusCode, String message) throws IOException {
         resp.setStatus(statusCode);
-        resp.getWriter().write(gson.toJson(message));
+        resp.getWriter().write(gson.toJson(Map.of("message", message)));
     }
 }

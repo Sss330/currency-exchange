@@ -10,7 +10,7 @@ import model.Currency;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.List;
+import java.util.Map;
 
 @WebServlet("/currency")
 public class SpecificCurrencyServlet extends HttpServlet {
@@ -18,16 +18,17 @@ public class SpecificCurrencyServlet extends HttpServlet {
     private final Gson gson = new Gson();
     private final CurrencyDao currencyDao = new CurrencyDao();
 
-    private final String MESSAGE_BAD_REQUEST = gson.toJson("Code parameter is required and must be exactly 3 letters long");
-    private final String MESSAGE_CONFLICT = gson.toJson("Currency with this code already exists");
-    private final String MESSAGE_SERVER_ERROR = gson.toJson("Server error");
-    private final String MESSAGE_NOT_FOUND = gson.toJson("Currency not found");
+    private final String MESSAGE_BAD_REQUEST = gson.toJson(Map.of("message", "Code parameter is required and must be exactly 3 letters long"));
+    private final String MESSAGE_CONFLICT = gson.toJson(Map.of("message", "Currency with this code already exists"));
+    private final String MESSAGE_SERVER_ERROR = gson.toJson(Map.of("message", "Server error"));
+    private final String MESSAGE_NOT_FOUND = gson.toJson(Map.of("message", "Currency not found"));
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setContentType("application/json");
 
-        String code = req.getParameter("code");
+        String path = req.getPathInfo();
+        String code = path == null ? null : path.substring(1).toUpperCase(java.util.Locale.ROOT);
 
         if (code == null) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);//400
@@ -42,7 +43,7 @@ public class SpecificCurrencyServlet extends HttpServlet {
         }
         if (!code.matches("^[A-Za-z]+$")) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write(gson.toJson("Код валюты должен быть на латинице"));
+            resp.getWriter().write(gson.toJson(java.util.Map.of("message", "Код валюты должен быть на латинице")));
             return;
         }
 
@@ -54,12 +55,6 @@ public class SpecificCurrencyServlet extends HttpServlet {
                 resp.getWriter().write(MESSAGE_NOT_FOUND);
                 return;
             }
-            if (currencyDao.currencyExists(code)) {
-                resp.setStatus(HttpServletResponse.SC_CONFLICT);
-                resp.getWriter().write(MESSAGE_CONFLICT);
-                return;
-            }
-
             String jsonResponse = gson.toJson(specificCurrency);
             resp.setStatus(HttpServletResponse.SC_OK);
             resp.getWriter().write(jsonResponse);

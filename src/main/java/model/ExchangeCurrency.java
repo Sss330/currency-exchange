@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 @Builder
-public class ExchangeCurrencyModel {
+public class ExchangeCurrency {
     private Currency baseCurrency;
     private Currency targetCurrency;
     private BigDecimal rate;
